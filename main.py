@@ -21,10 +21,14 @@ warnings.filterwarnings('ignore')
 np.random.seed(42)
 
 # Define time points:
-# 5 points between 0 and 1 hour, then one point every 2 hours from 3 to 71 hours
-t_early = np.linspace(0, 1, 5)  # 5 points from 0 to 1 hour
-t_late = np.arange(3, 73, 2)     # Points at 3, 5, 7, ..., 71 hours
-t = np.concatenate([t_early, t_late])
+# First 2 hours: every 30 minutes
+# 2 to 6 hours: every hour
+# Then at 9 and 12 hours
+# After that: at 18, 24, 48, and 72 hours
+t_0_2h = np.arange(0, 2.01, 0.5)      # 0, 0.5, 1, 1.5, 2
+t_2_6h = np.arange(3, 7, 1)           # 3, 4, 5, 6
+t_special = np.array([9, 12, 18, 24, 48, 72])  # 9, 12, 18, 24, 48, 72 hours
+t = np.concatenate([t_0_2h, t_2_6h, t_special])
 
 # PK model: C = 8*exp(-0.3*t) + 2*exp(-0.01*t) + error
 # Define error distribution (mean = 0, variance = 0.4)
@@ -65,6 +69,7 @@ plt.ylabel('Concentration (ng/mL)', fontsize=12)
 plt.title('PK Model Simulation: C = 8exp(-0.3t) + 2exp(-0.01t) + error', fontsize=13)
 plt.legend(fontsize=10)
 plt.grid(True, alpha=0.3)
+plt.xticks(np.arange(0, 73, 12))
 plt.tight_layout()
 plt.savefig('pk_simulation.png', dpi=300)
 plt.close()
@@ -207,6 +212,7 @@ if 'Inverse Poly 1' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Concentration', fontsize=10)
     ax.set_title(f'Inverse Poly 1 (RSS: {results["Inverse Poly 1"]["rss"]:.4f})', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.legend()
     ax.grid(True, alpha=0.3)
 
@@ -220,6 +226,7 @@ if 'Inverse Poly 2' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Concentration', fontsize=10)
     ax.set_title(f'Inverse Poly 2 (RSS: {results["Inverse Poly 2"]["rss"]:.4f})', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.legend()
     ax.grid(True, alpha=0.3)
 
@@ -233,6 +240,7 @@ if 'Inverse Poly 3' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Concentration', fontsize=10)
     ax.set_title(f'Inverse Poly 3 (RSS: {results["Inverse Poly 3"]["rss"]:.4f})', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.legend()
     ax.grid(True, alpha=0.3)
 
@@ -246,6 +254,7 @@ if 'Exponential' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Concentration', fontsize=10)
     ax.set_title(f'Exponential (RSS: {results["Exponential"]["rss"]:.4f})', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.legend()
     ax.grid(True, alpha=0.3)
 
@@ -270,6 +279,7 @@ if 'Inverse Poly 1' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Residuals', fontsize=10)
     ax.set_title('Inverse Poly 1 Residuals', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.grid(True, alpha=0.3)
 
 # Residuals Inverse Polynomial 2
@@ -283,6 +293,7 @@ if 'Inverse Poly 2' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Residuals', fontsize=10)
     ax.set_title('Inverse Poly 2 Residuals', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.grid(True, alpha=0.3)
 
 # Residuals Inverse Polynomial 3
@@ -296,6 +307,7 @@ if 'Inverse Poly 3' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Residuals', fontsize=10)
     ax.set_title('Inverse Poly 3 Residuals', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.grid(True, alpha=0.3)
 
 # Residuals Exponential
@@ -309,6 +321,7 @@ if 'Exponential' in results:
     ax.set_xlabel('Time (hours)', fontsize=10)
     ax.set_ylabel('Residuals', fontsize=10)
     ax.set_title('Exponential Residuals', fontsize=11, fontweight='bold')
+    ax.set_xticks(np.arange(0, 73, 12))
     ax.grid(True, alpha=0.3)
 
 plt.tight_layout()
