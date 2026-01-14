@@ -122,11 +122,13 @@ try:
     print("\n" + "="*70)
     print("INVERSE POLYNOMIAL 1: C = B1 + B2*(1/t) + B3*(1/t^2)")
     print("="*70)
+    rmse1 = np.sqrt(rss1 / len(C_fit))
     print(f"Parameter Estimates:")
     print(f"  B1 = {popt1[0]:.6f}")
     print(f"  B2 = {popt1[1]:.6f}")
     print(f"  B3 = {popt1[2]:.6f}")
     print(f"Residual Sum of Squares (RSS): {rss1:.6f}")
+    print(f"Root Mean Square Error (RMSE): {rmse1:.6f}")
 except Exception as e:
     print(f"\nModel 1 fitting failed: {e}")
 
@@ -142,12 +144,14 @@ try:
     print("\n" + "="*70)
     print("INVERSE POLYNOMIAL 2: C = B1 + B2*(1/t) + B3*(1/t^2) + B4*(1/t^3)")
     print("="*70)
+    rmse2 = np.sqrt(rss2 / len(C_fit))
     print(f"Parameter Estimates:")
     print(f"  B1 = {popt2[0]:.6f}")
     print(f"  B2 = {popt2[1]:.6f}")
     print(f"  B3 = {popt2[2]:.6f}")
     print(f"  B4 = {popt2[3]:.6f}")
     print(f"Residual Sum of Squares (RSS): {rss2:.6f}")
+    print(f"Root Mean Square Error (RMSE): {rmse2:.6f}")
 except Exception as e:
     print(f"\nModel 2 fitting failed: {e}")
 
@@ -163,6 +167,7 @@ try:
     print("\n" + "="*70)
     print("INVERSE POLYNOMIAL 3: C = B1 + B2*(1/t) + B3*(1/t^2) + B4*(1/t^3) + B5*(1/t^4)")
     print("="*70)
+    rmse3 = np.sqrt(rss3 / len(C_fit))
     print(f"Parameter Estimates:")
     print(f"  B1 = {popt3[0]:.6f}")
     print(f"  B2 = {popt3[1]:.6f}")
@@ -170,6 +175,7 @@ try:
     print(f"  B4 = {popt3[3]:.6f}")
     print(f"  B5 = {popt3[4]:.6f}")
     print(f"Residual Sum of Squares (RSS): {rss3:.6f}")
+    print(f"Root Mean Square Error (RMSE): {rmse3:.6f}")
 except Exception as e:
     print(f"\nModel 3 fitting failed: {e}")
 
@@ -186,12 +192,15 @@ try:
     print("\n" + "="*70)
     print("EXPONENTIAL MODEL: C = A*exp(-alpha*t) + B*exp(-beta*t)")
     print("="*70)
+    rmse4 = np.sqrt(rss4 / len(C_observed))
     print(f"Parameter Estimates:")
     print(f"  A     = {popt4[0]:.6f}")
     print(f"  alpha = {popt4[1]:.6f}")
     print(f"  B     = {popt4[2]:.6f}")
     print(f"  beta  = {popt4[3]:.6f}")
     print(f"Residual Sum of Squares (RSS): {rss4:.6f}")
+    print(f"Root Mean Square Error (RMSE): {rmse4:.6f}")
+    print(f"\nFinal Exponential Model: C = {popt4[0]:.6f}*exp(-{popt4[1]:.6f}*t) + {popt4[2]:.6f}*exp(-{popt4[3]:.6f}*t)")
 except Exception as e:
     print(f"\nModel 4 fitting failed: {e}")
 
@@ -329,16 +338,33 @@ plt.savefig('residual_plots.png', dpi=300)
 plt.close()
 
 # ============================================================================
+# Calculate source equation metrics
+# ============================================================================
+C_true_all = 8 * np.exp(-0.3 * t) + 2 * np.exp(-0.01 * t)
+rss_source = np.sum((C_observed - C_true_all)**2)
+rmse_source = np.sqrt(rss_source / len(C_observed))
+
+# ============================================================================
 # SUMMARY TABLE
 # ============================================================================
 print("\n" + "="*70)
 print("MODEL COMPARISON SUMMARY")
 print("="*70)
-print(f"{'Model':<20} {'RSS':<15} {'Description':<45}")
-print("-"*80)
+print(f"{'Model':<20} {'RSS':<15} {'RMSE':<15} {'Description':<40}")
+print("-"*90)
+
+# Print source equation first
+print(f"{'Source Equation':<20} {rss_source:<15.6f} {rmse_source:<15.6f} {'C = 8exp(-0.3t) + 2exp(-0.01t)':<40}")
+
 for model_name in ['Inverse Poly 1', 'Inverse Poly 2', 'Inverse Poly 3', 'Exponential']:
     if model_name in results:
         rss = results[model_name]['rss']
+        # Calculate RMSE based on number of data points used for fitting
+        if model_name in ['Inverse Poly 1', 'Inverse Poly 2', 'Inverse Poly 3']:
+            rmse = np.sqrt(rss / len(C_fit))
+        else:  # Exponential uses all data
+            rmse = np.sqrt(rss / len(C_observed))
+        
         if model_name == 'Inverse Poly 1':
             desc = "C = B1 + B2/t + B3/t^2"
         elif model_name == 'Inverse Poly 2':
@@ -347,9 +373,74 @@ for model_name in ['Inverse Poly 1', 'Inverse Poly 2', 'Inverse Poly 3', 'Expone
             desc = "C = B1 + B2/t + B3/t^2 + B4/t^3 + B5/t^4"
         else:
             desc = "C = A*exp(-alpha*t) + B*exp(-beta*t) [BIOLOGICAL]"
-        print(f"{model_name:<20} {rss:<15.6f} {desc:<45}")
+        print(f"{model_name:<20} {rss:<15.6f} {rmse:<15.6f} {desc:<40}")
 
 print("\nPlots saved to 'model_fits_comparison.png' and 'residual_plots.png'")
 print("\n" + "="*70)
 print("MODEL FITTING COMPLETE!")
 print("="*70)
+
+# ============================================================================
+# HYPOTHETICAL: DENSE SAMPLING (EVERY 10 MINUTES FOR 72 HOURS)
+# ============================================================================
+print("\n\n")
+print("="*90)
+print("HYPOTHETICAL SCENARIO: DENSE SAMPLING (Every 10 minutes for 72 hours)")
+print("="*90)
+
+# Generate dense time points: every 10 minutes for 72 hours
+t_dense = np.arange(0, 72 + 10/60, 10/60)  # Every 10 minutes
+
+# Generate data with same model and noise
+C_true_dense = 8 * np.exp(-0.3 * t_dense) + 2 * np.exp(-0.01 * t_dense)
+error_dense = np.random.normal(0, error_std, size=len(t_dense))
+C_observed_dense = C_true_dense + error_dense
+
+# Filter for 1/t models
+mask_dense = t_dense > 0.5
+t_fit_dense = t_dense[mask_dense]
+C_fit_dense = C_observed_dense[mask_dense]
+
+# Calculate source equation metrics
+rss_source_dense = np.sum((C_observed_dense - C_true_dense)**2)
+rmse_source_dense = np.sqrt(rss_source_dense / len(C_observed_dense))
+
+# Fit all models
+try:
+    popt1_dense, _ = curve_fit(model1, t_fit_dense, C_fit_dense, p0=[1, 1, 1], maxfev=5000)
+    rss1_dense = np.sum((C_fit_dense - model1(t_fit_dense, *popt1_dense))**2)
+    rmse1_dense = np.sqrt(rss1_dense / len(C_fit_dense))
+except:
+    rss1_dense, rmse1_dense = np.nan, np.nan
+
+try:
+    popt2_dense, _ = curve_fit(model2, t_fit_dense, C_fit_dense, p0=[1, 1, 1, 1], maxfev=5000)
+    rss2_dense = np.sum((C_fit_dense - model2(t_fit_dense, *popt2_dense))**2)
+    rmse2_dense = np.sqrt(rss2_dense / len(C_fit_dense))
+except:
+    rss2_dense, rmse2_dense = np.nan, np.nan
+
+try:
+    popt3_dense, _ = curve_fit(model3, t_fit_dense, C_fit_dense, p0=[1, 1, 1, 1, 1], maxfev=5000)
+    rss3_dense = np.sum((C_fit_dense - model3(t_fit_dense, *popt3_dense))**2)
+    rmse3_dense = np.sqrt(rss3_dense / len(C_fit_dense))
+except:
+    rss3_dense, rmse3_dense = np.nan, np.nan
+
+try:
+    popt4_dense, _ = curve_fit(model4, t_dense, C_observed_dense, p0=[8, 0.3, 2, 0.01], maxfev=5000)
+    rss4_dense = np.sum((C_observed_dense - model4(t_dense, *popt4_dense))**2)
+    rmse4_dense = np.sqrt(rss4_dense / len(C_observed_dense))
+except:
+    rss4_dense, rmse4_dense = np.nan, np.nan
+
+# Print dense sampling comparison table
+print(f"\nTotal data points: {len(t_dense)}")
+print(f"\n{'Model':<20} {'RSS':<15} {'RMSE':<15} {'Description':<40}")
+print("-"*90)
+print(f"{'Source Equation':<20} {rss_source_dense:<15.6f} {rmse_source_dense:<15.6f} {'C = 8exp(-0.3t) + 2exp(-0.01t)':<40}")
+print(f"{'Inverse Poly 1':<20} {rss1_dense:<15.6f} {rmse1_dense:<15.6f} {'C = B1 + B2/t + B3/t^2':<40}")
+print(f"{'Inverse Poly 2':<20} {rss2_dense:<15.6f} {rmse2_dense:<15.6f} {'C = B1 + B2/t + B3/t^2 + B4/t^3':<40}")
+print(f"{'Inverse Poly 3':<20} {rss3_dense:<15.6f} {rmse3_dense:<15.6f} {'C = B1 + B2/t + B3/t^2 + B4/t^3 + B5/t^4':<40}")
+print(f"{'Exponential':<20} {rss4_dense:<15.6f} {rmse4_dense:<15.6f} {'C = A*exp(-alpha*t) + B*exp(-beta*t)':<40}")
+print("="*90)
