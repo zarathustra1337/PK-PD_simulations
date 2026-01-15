@@ -18,7 +18,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Set random seed for reproducibility
-np.random.seed(42)
+np.random.seed(420)
 
 # Define time points:
 # First 2 hours: every 30 minutes
@@ -385,11 +385,11 @@ print("="*70)
 # ============================================================================
 print("\n\n")
 print("="*90)
-print("HYPOTHETICAL SCENARIO: DENSE SAMPLING (Every 10 minutes for 72 hours)")
+print("HYPOTHETICAL SCENARIO: DENSE SAMPLING (Every 10 seconds for 72 hours)")
 print("="*90)
 
-# Generate dense time points: every 10 minutes for 72 hours
-t_dense = np.arange(0, 72 + 10/60, 10/60)  # Every 10 minutes
+# Generate dense time points: every 10 seconds for 72 hours
+t_dense = np.arange(0, 72 + 1/600, 1/600)  # Every 10 seconds
 
 # Generate data with same model and noise
 C_true_dense = 8 * np.exp(-0.3 * t_dense) + 2 * np.exp(-0.01 * t_dense)
@@ -443,4 +443,5 @@ print(f"{'Inverse Poly 1':<20} {rss1_dense:<15.6f} {rmse1_dense:<15.6f} {'C = B1
 print(f"{'Inverse Poly 2':<20} {rss2_dense:<15.6f} {rmse2_dense:<15.6f} {'C = B1 + B2/t + B3/t^2 + B4/t^3':<40}")
 print(f"{'Inverse Poly 3':<20} {rss3_dense:<15.6f} {rmse3_dense:<15.6f} {'C = B1 + B2/t + B3/t^2 + B4/t^3 + B5/t^4':<40}")
 print(f"{'Exponential':<20} {rss4_dense:<15.6f} {rmse4_dense:<15.6f} {'C = A*exp(-alpha*t) + B*exp(-beta*t)':<40}")
+print(f"\nHypothetical Exponential Model: C = {popt4_dense[0]:.6f}*exp(-{popt4_dense[1]:.6f}*t) + {popt4_dense[2]:.6f}*exp(-{popt4_dense[3]:.6f}*t)")
 print("="*90)
